@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Enums\Role;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Support\TenantContext;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -27,7 +28,7 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'tenant_id' => Tenant::factory(),
+            'tenant_id' => fn () => app(TenantContext::class)->id() ?? Tenant::factory(),
             'name' => fake()->name(),
             'phone' => fake()->numerify('52##########'),
             'role' => Role::Admin->value,
