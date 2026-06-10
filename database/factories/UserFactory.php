@@ -2,6 +2,8 @@
 
 namespace Database\Factories;
 
+use App\Enums\Role;
+use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -25,7 +27,11 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
+            'tenant_id' => Tenant::factory(),
             'name' => fake()->name(),
+            'phone' => fake()->numerify('52##########'),
+            'role' => Role::Admin->value,
+            'language' => 'es',
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
@@ -36,6 +42,16 @@ class UserFactory extends Factory
     /**
      * Indicate that the model's email address should be unverified.
      */
+    public function owner(): static
+    {
+        return $this->state(fn (array $attributes) => ['role' => Role::Owner->value]);
+    }
+
+    public function parent(): static
+    {
+        return $this->state(fn (array $attributes) => ['role' => Role::Parent->value]);
+    }
+
     public function unverified(): static
     {
         return $this->state(fn (array $attributes) => [
