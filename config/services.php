@@ -28,6 +28,12 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'facturama' => [
+        'base_url' => env('FACTURAMA_BASE_URL', 'https://apisandbox.facturama.mx'),
+        'user' => env('FACTURAMA_USER'),
+        'password' => env('FACTURAMA_PASSWORD'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
