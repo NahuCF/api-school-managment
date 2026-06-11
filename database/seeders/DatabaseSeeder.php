@@ -12,10 +12,13 @@ use App\Enums\Role;
 use App\Enums\ScholarshipKind;
 use App\Enums\ScholarshipType;
 use App\Enums\StudentLevel;
+use App\Models\Assignment;
+use App\Models\AttendanceRecord;
 use App\Models\Charge;
 use App\Models\ChargeConcept;
 use App\Models\Family;
 use App\Models\FeeSchedule;
+use App\Models\GradeEntry;
 use App\Models\Guardian;
 use App\Models\LateFeeRule;
 use App\Models\Lead;
@@ -23,7 +26,9 @@ use App\Models\Payment;
 use App\Models\PaymentAllocation;
 use App\Models\ReminderRule;
 use App\Models\Scholarship;
+use App\Models\SchoolEvent;
 use App\Models\Student;
+use App\Models\Subject;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Models\WaTemplate;
@@ -229,6 +234,57 @@ class DatabaseSeeder extends Seeder
                 }
             }
         }
+
+        $subjects = collect(['Matemáticas', 'Español', 'Ciencias Naturales', 'Historia', 'Inglés'])
+            ->map(fn (string $name) => Subject::query()->create([
+                'name' => $name,
+                'level' => StudentLevel::Primaria->value,
+            ]));
+
+        foreach (Student::query()->where('level', StudentLevel::Primaria->value)->get() as $student) {
+            foreach ($subjects as $subject) {
+                GradeEntry::query()->create([
+                    'student_id' => $student->id,
+                    'subject_id' => $subject->id,
+                    'term' => 'T1',
+                    'score' => fake()->randomFloat(2, 65, 100),
+                ]);
+            }
+
+            foreach (range(0, 4) as $daysAgo) {
+                $date = now()->subDays($daysAgo + 1);
+
+                if ($date->isWeekend()) {
+                    continue;
+                }
+
+                AttendanceRecord::query()->create([
+                    'student_id' => $student->id,
+                    'date' => $date->toDateString(),
+                    'status' => fake()->randomElement(['presente', 'presente', 'presente', 'retardo', 'ausente']),
+                ]);
+            }
+        }
+
+        Assignment::query()->create([
+            'subject_id' => $subjects->first()->id,
+            'title' => 'Ejercicios de fracciones pág. 42',
+            'level' => StudentLevel::Primaria->value,
+            'grade' => '3',
+            'due_date' => now()->addDays(3)->toDateString(),
+        ]);
+
+        SchoolEvent::query()->create([
+            'title' => 'Junta de padres de familia',
+            'type' => 'evento',
+            'starts_on' => now()->addDays(10)->toDateString(),
+        ]);
+
+        SchoolEvent::query()->create([
+            'title' => 'Suspensión de labores (consejo técnico)',
+            'type' => 'suspension',
+            'starts_on' => now()->addDays(17)->toDateString(),
+        ]);
 
         foreach ([
             ['Mariana Soto', LeadStatus::Nuevo],
